@@ -349,4 +349,12 @@ describe("isEnterpriseOnlyRoute", () => {
     expect(isEnterpriseOnlyRoute("/api/auth/session")).toBe(false);
     expect(isEnterpriseOnlyRoute("/health")).toBe(false);
   });
+
+  it("should detect security bypass attempts via path normalization", () => {
+    expect(isEnterpriseOnlyRoute("//api/identity-providers")).toBe(true);
+    expect(isEnterpriseOnlyRoute("/api/identity-providers/.")).toBe(true);
+    expect(isEnterpriseOnlyRoute("/api/teams/team-123/./external-groups")).toBe(
+      true,
+    );
+  });
 });
