@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { FastifyPluginAsync } from "fastify";
 import fp from "fastify-plugin";
 import config from "@/config";
@@ -15,13 +16,16 @@ const ENTERPRISE_CONTACT_MESSAGE =
  * @public — exported for testability
  */
 export function isEnterpriseOnlyRoute(url: string): boolean {
+  // Normalize URL to prevent bypasses (e.g., //api/.., /api/./..)
+  const normalizedUrl = path.posix.normalize(url);
+
   // Identity provider routes
-  if (url.startsWith(IDENTITY_PROVIDERS_API_PREFIX)) {
+  if (normalizedUrl.startsWith(IDENTITY_PROVIDERS_API_PREFIX)) {
     return true;
   }
 
   // Team external groups routes (SSO Team Sync feature)
-  if (TEAM_EXTERNAL_GROUPS_PATTERN.test(url)) {
+  if (TEAM_EXTERNAL_GROUPS_PATTERN.test(normalizedUrl)) {
     return true;
   }
 
